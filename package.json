@@ -1,0 +1,49 @@
+{
+  "name": "openclaw-installer",
+  "version": "1.0.0",
+  "description": "OpenClaw 一键安装工具 - Windows 桌面版",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win"
+  },
+  "author": "OpenClaw CN",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "electron-log": "^5.0.0"
+  },
+  "build": {
+    "appId": "org.openclaw.installer",
+    "productName": "OpenClaw安装器",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OpenClaw安装器"
+    },
+    "files": [
+      "src/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

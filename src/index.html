@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw 安装器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      padding: 30px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff6b6b, #ffa500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      color: #8892b0;
+      font-size: 14px;
+    }
+
+    .status-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .status-item .label {
+      color: #8892b0;
+    }
+
+    .status-item .value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-ok {
+      color: #4ade80;
+    }
+
+    .status-warn {
+      color: #fbbf24;
+    }
+
+    .status-error {
+      color: #f87171;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+      color: #fff;
+    }
+
+    .registry-select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .registry-select option {
+      background: #1a1a2e;
+    }
+
+    .progress-box {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      overflow-y: auto;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      color: #a0aec0;
+      margin-bottom: 15px;
+      max-height: 150px;
+    }
+
+    .progress-box .line {
+      margin-bottom: 4px;
+    }
+
+    .progress-box .success {
+      color: #4ade80;
+    }
+
+    .progress-box .error {
+      color: #f87171;
+    }
+
+    .progress-box .info {
+      color: #60a5fa;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-buttons .btn {
+      flex: 1;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      color: #4a5568;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    .footer a {
+      color: #667eea;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🦞 OpenClaw 安装器</h1>
+      <p>Windows 桌面版 · 中文社区优化</p>
+    </div>
+
+    <!-- 步骤 1: 环境检测 -->
+    <div id="step1" class="step active">
+      <div class="status-card">
+        <div class="status-item">
+          <span class="label">Node.js</span>
+          <span class="value" id="node-status">
+            <span class="status-warn">检测中...</span>
+          </span>
+        </div>
+        <div class="status-item">
+          <span class="label">OpenClaw</span>
+          <span class="value" id="openclaw-status">
+            <span class="status-warn">检测中...</span>
+          </span>
+        </div>
+        <div class="status-item">
+          <span class="label">管理员权限</span>
+          <span class="value" id="admin-status">
+            <span class="status-warn">检测中...</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-success" id="btn-check">
+          🚀 一键安装
+        </button>
+      </div>
+    </div>
+
+    <!-- 步骤 2: 安装中 -->
+    <div id="step2" class="step">
+      <div class="progress-box" id="progress">
+        <div class="line">等待开始...</div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btn-cancel" disabled>
+          安装中...
+        </button>
+      </div>
+    </div>
+
+    <!-- 步骤 3: 完成 -->
+    <div id="step3" class="step">
+      <div class="status-card">
+        <div class="status-item" style="justify-content: center;">
+          <span class="status-ok" style="font-size: 48px;">✅</span>
+        </div>
+        <div class="status-item" style="justify-content: center;">
+          <span style="font-size: 18px; color: #4ade80;">安装完成！</span>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btn-onboard">
+          开始配置
+        </button>
+        <button class="btn btn-success" id="btn-open">
+          打开界面
+        </button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Powered by <a href="#" onclick="openUrl('https://clawd.org.cn')">OpenClaw 中文社区</a></p>
+    </div>
+  </div>
+
+  <script>
+    const api = window.api;
+    let environment = null;
+
+    const nodeStatus = document.getElementById('node-status');
+    const openclawStatus = document.getElementById('openclaw-status');
+    const adminStatus = document.getElementById('admin-status');
+    const progress = document.getElementById('progress');
+    const btnCheck = document.getElementById('btn-check');
+    const btnCancel = document.getElementById('btn-cancel');
+    const btnOnboard = document.getElementById('btn-onboard');
+    const btnOpen = document.getElementById('btn-open');
+
+    // 默认使用国内镜像
+    const NPM_REGISTRY = 'https://registry.npmmirror.com';
+    const NODE_MIRROR = 'https://npmmirror.com';
+
+    // 步骤
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+
+    // 日志
+    function log(msg, type = '') {
+      const div = document.createElement('div');
+      div.className = `line ${type}`;
+      div.textContent = `> ${msg}`;
+      progress.appendChild(div);
+      progress.scrollTop = progress.scrollHeight;
+    }
+
+    // 切换步骤
+    function showStep(n) {
+      step1.classList.remove('active');
+      step2.classList.remove('active');
+      step3.classList.remove('active');
+      document.getElementById(`step${n}`).classList.add('active');
+    }
+
+    // 检查环境
+    async function checkEnv() {
+      btnCheck.disabled = true;
+      btnCheck.textContent = '检测中...';
+      
+      environment = await api.checkEnvironment();
+      
+      // 管理员状态
+      if (environment.isAdmin) {
+        adminStatus.innerHTML = `<span class="status-ok">✓ 已授权</span>`;
+      } else {
+        adminStatus.innerHTML = `<span class="status-error">✗ 需要管理员</span>`;
+        btnCheck.disabled = true;
+        btnCheck.textContent = '请重启并以管理员运行';
+        return;
+      }
+      
+      // Node.js 状态
+      if (environment.node.installed) {
+        if (environment.node.meetsRequirement) {
+          nodeStatus.innerHTML = `<span class="status-ok">✓ ${environment.node.version}</span>`;
+        } else {
+          nodeStatus.innerHTML = `<span class="status-error">需要 v22+, 当前 ${environment.node.version}</span>`;
+        }
+      } else {
+        nodeStatus.innerHTML = `<span class="status-error">✗ 未安装</span>`;
+      }
+
+      // OpenClaw 状态
+      if (environment.openclawInstalled) {
+        openclawStatus.innerHTML = `<span class="status-ok">✓ 已安装</span>`;
+      } else {
+        openclawStatus.innerHTML = `<span class="status-warn">✗ 未安装</span>`;
+      }
+
+      btnCheck.disabled = false;
+      btnCheck.textContent = '🚀 一键安装';
+      btnCheck.onclick = startInstall;
+    }
+
+    // 开始安装
+    async function startInstall() {
+      showStep(2);
+      log('开始安装...', 'info');
+
+      // 安装 Node.js (如需要)
+      if (!environment.node.meetsRequirement) {
+        log('下载安装 Node.js 22 (国内镜像)...', 'info');
+        const result = await api.installNodeDirect();
+        if (!result.success) {
+          log(`Node.js 安装失败: ${result.error}`, 'error');
+          return;
+        }
+        log('Node.js 安装完成!', 'success');
+      }
+
+      // 安装 OpenClaw
+      log('安装 OpenClaw (国内镜像)...', 'info');
+      const result = await api.installOpenClaw(NPM_REGISTRY);
+      if (result.success) {
+        log('OpenClaw 安装完成!', 'success');
+        showStep(3);
+      } else {
+        log(`安装失败: ${result.error}`, 'error');
+      }
+    }
+
+    // 开始安装
+    async function startInstall() {
+      showStep(2);
+      log('开始安装 OpenClaw...', 'info');
+
+      // 安装 Node.js (如需要)
+      if (!environment.node.meetsRequirement) {
+        log('安装 Node.js 22+...', 'info');
+        const result = await api.installNode(environment.packageManager);
+        if (!result.success) {
+          log(`安装 Node.js 失败: ${result.error}`, 'error');
+          return;
+        }
+        log('Node.js 安装完成', 'success');
+      }
+
+      // 安装 OpenClaw
+      log('安装 OpenClaw 中文社区...', 'info');
+      log(`使用镜像: ${registry.value}`, 'info');
+
+      const result = await api.installOpenClaw(registry.value);
+      if (result.success) {
+        log('OpenClaw 安装完成!', 'success');
+        showStep(3);
+      } else {
+        log(`安装失败: ${result.error}`, 'error');
+      }
+    }
+
+    // 运行 onboard
+    async function runOnboard() {
+      await api.runOnboard();
+    }
+
+    // 打开界面
+    function openUI() {
+      api.openBrowser('http://localhost:3000');
+    }
+
+    // 打开外部链接
+    function openUrl(url) {
+      api.openBrowser(url);
+    }
+
+    // 监听安装进度
+    api.onProgress((msg) => {
+      log(msg);
+    });
+
+    // 事件绑定
+    btnCheck.onclick = checkEnv;
+    btnOnboard.onclick = runOnboard;
+    btnOpen.onclick = openUI;
+
+    // 初始化
+    checkEnv();
+  </script>
+</body>
+</html>
